@@ -345,7 +345,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: const BottomNavigationBar(
+      bottomNavigationBar: BottomNavigationBar(
         selectedItemColor: navy,
         unselectedItemColor: Colors.grey,
         items: [
