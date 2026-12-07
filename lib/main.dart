@@ -1,13 +1,12 @@
-
 import 'package:flutter/material.dart';
 
-void main() {
-  runApp(const BoardMasterApp());
-}
+void main() => runApp(const BoardMasterApp());
 
-const navy = Color(0xFF142B4D);
-const gold = Color(0xFFFFC247);
-const cream = Color(0xFFFFF8EC);
+const Color navy = Color(0xFF172B4D);
+const Color gold = Color(0xFFFFC857);
+const Color cream = Color(0xFFFFF8EA);
+const Color ink = Color(0xFF202735);
+const Color muted = Color(0xFF687386);
 
 class BoardMasterApp extends StatelessWidget {
   const BoardMasterApp({super.key});
@@ -15,15 +14,12 @@ class BoardMasterApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'Board Master',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: cream,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: navy,
-          primary: navy,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: navy),
         appBarTheme: const AppBarTheme(
           backgroundColor: navy,
           foregroundColor: Colors.white,
@@ -34,83 +30,60 @@ class BoardMasterApp extends StatelessWidget {
   }
 }
 
-class Question {
-  final String type;
-  final String question;
-  final List<String> options;
-  final int correct;
-  final String answer;
+const List<String> boards = [
+  'UP Board', 'CBSE', 'ICSE', 'Bihar Board',
+  'Rajasthan Board', 'MP Board', 'Maharashtra Board'
+];
 
-  const Question({
-    required this.type,
-    required this.question,
-    this.options = const [],
-    this.correct = 0,
-    required this.answer,
-  });
-}
+const List<String> subjects = [
+  'Hindi', 'English', 'Mathematics', 'Science', 'Social Science', 'Sanskrit'
+];
 
-final Map<String, List<String>> boards = {
-  'UP Board': ['Hindi', 'English', 'Maths', 'Science',
-    'Social Science', 'Sanskrit'],
-  'CBSE': ['Hindi', 'English', 'Maths', 'Science',
-    'Social Science'],
-  'ICSE': ['English', 'Hindi', 'Maths', 'Science',
-    'History', 'Geography'],
-  'Bihar Board': ['Hindi', 'English', 'Maths',
-    'Science', 'Social Science'],
-  'Rajasthan Board': ['Hindi', 'English', 'Maths',
-    'Science', 'Social Science'],
-  'MP Board': ['Hindi', 'English', 'Maths',
-    'Science', 'Social Science'],
-  'Maharashtra Board': ['Hindi', 'English', 'Maths',
-    'Science', 'Social Science'],
-};
-
-final Map<String, List<String>> chapters = {
-  'Hindi': [
-    'गद्य खंड',
-    'पद्य खंड',
-    'व्याकरण',
-    'लेखन कौशल',
-  ],
-  'English': [
-    'Reading',
-    'Writing',
-    'Grammar',
-    'Literature',
-  ],
-  'Maths': [
-    'Real Numbers',
-    'Polynomials',
-    'Pair of Linear Equations',
-    'Quadratic Equations',
-    'Arithmetic Progressions',
-    'Triangles',
-    'Coordinate Geometry',
-    'Trigonometry',
-  ],
-  'Science': [
+// UP Board Class 10 Science syllabus chapters.
+// Questions will be added only after checking authentic papers/sources.
+const Map<String, List<String>> verifiedChapters = {
+  'UP Board|10|Science': [
     'Chemical Reactions and Equations',
     'Acids, Bases and Salts',
     'Metals and Non-metals',
     'Carbon and its Compounds',
     'Life Processes',
     'Control and Coordination',
-  ],
-  'Social Science': [
-    'History',
-    'Geography',
-    'Political Science',
-    'Economics',
-  ],
-  'Sanskrit': [
-    'गद्य',
-    'पद्य',
-    'व्याकरण',
-    'अनुवाद',
+    'How do Organisms Reproduce?',
+    'Heredity',
+    'Light – Reflection and Refraction',
+    'The Human Eye and the Colourful World',
+    'Electricity',
+    'Magnetic Effects of Electric Current',
+    'Our Environment',
   ],
 };
+
+class Question {
+  final String type; // MCQ, Short, Long
+  final String question;
+  final List<String> options;
+  final int? correctIndex;
+  final String answer;
+  final String? solution;
+  final int? year;
+  final String? sourceUrl;
+
+  const Question({
+    required this.type,
+    required this.question,
+    required this.answer,
+    this.options = const [],
+    this.correctIndex,
+    this.solution,
+    this.year,
+    this.sourceUrl,
+  });
+}
+
+// Add questions here only after verifying the original paper/source.
+// The empty bank is intentional: no fabricated/demo questions are shown.
+const Map<String, List<Question>> questionBank = {};
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -121,36 +94,30 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String selectedBoard = 'UP Board';
-  String selectedClass = 'Class 10';
-  String language = 'Hindi';
+  int selectedClass = 10;
+  String selectedSubject = 'Science';
 
-  void openPage(Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => page),
-    );
-  }
+  String get syllabusKey => '$selectedBoard|$selectedClass|$selectedSubject';
+  List<String> get chapters => verifiedChapters[syllabusKey] ?? [];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'BOARD MASTER',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.5,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.language),
-            onPressed: () {
-              setState(() {
-                language =
-                    language == 'Hindi' ? 'English' : 'Hindi';
-              });
-            },
+        title: const Text('Board Master',
+            style: TextStyle(fontWeight: FontWeight.bold)),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: Center(
+              child: Text('STUDY SMART',
+                  style: TextStyle(
+                    color: gold,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  )),
+            ),
           ),
         ],
       ),
@@ -158,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           Container(
-            padding: const EdgeInsets.all(22),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: navy,
               borderRadius: BorderRadius.circular(20),
@@ -166,328 +133,235 @@ class _HomeScreenState extends State<HomeScreen> {
             child: const Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'पढ़ाई का नया साथी!',
-                  style: TextStyle(
-                    color: gold,
-                    fontSize: 25,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                Text('तैयारी आज, सफलता कल!',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    )),
                 SizedBox(height: 8),
                 Text(
-                  'Previous Year Questions और Revision',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                  ),
-                ),
-                SizedBox(height: 12),
-                Text(
-                  'Class 10th & 12th | All Boards',
-                  style: TextStyle(color: Colors.white70),
+                  'अपना बोर्ड, कक्षा और विषय चुनें। हर अध्याय के सवाल और जवाब यहाँ मिलेंगे।',
+                  style: TextStyle(color: Colors.white70, height: 1.4),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 22),
-
-          const Text(
-            'Select Your Board',
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-              color: navy,
-            ),
-          ),
+          const SectionHeading('अपना बोर्ड चुनें'),
           const SizedBox(height: 8),
-
           DropdownButtonFormField<String>(
             value: selectedBoard,
-            decoration: const InputDecoration(
-              border: OutlineInputBorder(),
-              filled: true,
-              fillColor: Colors.white,
-            ),
-            items: boards.keys.map((board) {
-              return DropdownMenuItem(
-                value: board,
-                child: Text(board),
-              );
-            }).toList(),
+            isExpanded: true,
+            decoration: inputDecoration('Board'),
+            items: boards
+                .map((b) => DropdownMenuItem(value: b, child: Text(b)))
+                .toList(),
             onChanged: (value) {
-              setState(() {
-                selectedBoard = value!;
-              });
+              if (value != null) setState(() => selectedBoard = value);
             },
           ),
-
           const SizedBox(height: 20),
-          const Text(
-            'Select Class',
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-              color: navy,
-            ),
-          ),
-          const SizedBox(height: 10),
-
+          const SectionHeading('अपनी कक्षा चुनें'),
+          const SizedBox(height: 8),
           Row(
-            children: ['Class 10', 'Class 12'].map((c) {
-              final selected = selectedClass == c;
-              return Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor:
-                          selected ? navy : Colors.white,
-                      foregroundColor:
-                          selected ? Colors.white : navy,
-                      padding: const EdgeInsets.all(16),
-                    ),
-                    onPressed: () {
-                      setState(() => selectedClass = c);
-                    },
-                    child: Text(c),
-                  ),
+            children: [
+              Expanded(
+                child: ClassButton(
+                  label: 'कक्षा 10',
+                  selected: selectedClass == 10,
+                  onTap: () => setState(() => selectedClass = 10),
                 ),
-              );
-            }).toList(),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ClassButton(
+                  label: 'कक्षा 12',
+                  selected: selectedClass == 12,
+                  onTap: () => setState(() => selectedClass = 12),
+                ),
+              ),
+            ],
           ),
-
-          const SizedBox(height: 22),
-          const Text(
-            'Choose Your Subjects',
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-              color: navy,
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          GridView.count(
-            crossAxisCount: 2,
+          const SizedBox(height: 20),
+          const SectionHeading('विषय चुनें'),
+          const SizedBox(height: 8),
+          GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.5,
-            children: boards[selectedBoard]!.map((subject) {
+            itemCount: subjects.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 10,
+              crossAxisSpacing: 10,
+              childAspectRatio: 2.15,
+            ),
+            itemBuilder: (context, index) {
+              final subject = subjects[index];
+              final selected = subject == selectedSubject;
               return InkWell(
-                borderRadius: BorderRadius.circular(15),
-                onTap: () {
-                  openPage(ChapterScreen(
-                    board: selectedBoard,
-                    className: selectedClass,
-                    subject: subject,
-                  ));
-                },
+                borderRadius: BorderRadius.circular(14),
+                onTap: () => setState(() => selectedSubject = subject),
                 child: Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(15),
+                    color: selected ? navy : Colors.white,
+                    borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: gold,
-                      width: 1.3,
+                      color: selected ? navy : const Color(0xFFE4E7EC),
                     ),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(
-                        Icons.menu_book,
-                        color: navy,
-                        size: 30,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
                         subject,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: navy,
+                        style: TextStyle(
+                          color: selected ? Colors.white : ink,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
               );
-            }).toList(),
+            },
           ),
-
           const SizedBox(height: 22),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: gold.withOpacity(0.25),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Previous Year Questions',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: navy,
+          const SectionHeading('अध्याय'),
+          const SizedBox(height: 8),
+          if (chapters.isEmpty)
+            const EmptyContentCard(
+              title: 'इस विषय की सामग्री तैयार हो रही है',
+              message:
+                  'इस बोर्ड, कक्षा और विषय के verified chapters/questions अभी नहीं जोड़े गए हैं। नकली PYQ नहीं दिखाए जाएँगे।',
+            )
+          else
+            ...chapters.asMap().entries.map((entry) {
+              final chapter = entry.value;
+              return Card(
+                color: Colors.white,
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: const Color(0xFFFFE7AE),
+                    foregroundColor: navy,
+                    child: Text('${entry.key + 1}'),
                   ),
-                ),
-                SizedBox(height: 6),
-                Text(
-                  '2021 से आगे उपलब्ध प्रश्नों का अभ्यास करें।',
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        selectedItemColor: navy,
-        unselectedItemColor: Colors.grey,
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.bookmark),
-            label: 'Saved',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Account',
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class ChapterScreen extends StatelessWidget {
-  final String board;
-  final String className;
-  final String subject;
-
-  const ChapterScreen({
-    super.key,
-    required this.board,
-    required this.className,
-    required this.subject,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final list = chapters[subject] ??
-        ['Chapter 1', 'Chapter 2', 'Chapter 3'];
-
-    return Scaffold(
-      appBar: AppBar(title: Text(subject)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text(
-            '$board | $className',
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: navy,
-            ),
-          ),
-          const SizedBox(height: 15),
-          ...list.asMap().entries.map((entry) {
-            return Card(
-              color: Colors.white,
-              child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: gold.withOpacity(0.3),
-                  child: Text('${entry.key + 1}'),
-                ),
-                title: Text(entry.value),
-                subtitle: const Text('MCQ • Short • Long'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () {
-                  Navigator.push(
+                  title: Text(chapter,
+                      style: const TextStyle(
+                          color: ink, fontWeight: FontWeight.w600)),
+                  subtitle: const Text('MCQ • Short • Long'),
+                  trailing: const Icon(Icons.chevron_right, color: navy),
+                  onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => QuestionScreen(
-                        subject: subject,
-                        chapter: entry.value,
+                      builder: (_) => ChapterQuestionScreen(
+                        board: selectedBoard,
+                        classNumber: selectedClass,
+                        subject: selectedSubject,
+                        chapter: chapter,
                       ),
                     ),
-                  );
-                },
-              ),
-            );
-          }),
+                  ),
+                ),
+              );
+            }),
+          const SizedBox(height: 12),
+          const Text(
+            'अभी UP Board कक्षा 10 Science के 13 syllabus chapters जोड़े गए हैं। असली PYQ स्रोत जाँचने के बाद ही प्रश्न जोड़े जाएँगे।',
+            style: TextStyle(color: muted, fontSize: 12, height: 1.4),
+          ),
         ],
       ),
     );
   }
 }
 
-class QuestionScreen extends StatelessWidget {
+class ChapterQuestionScreen extends StatefulWidget {
+  final String board;
+  final int classNumber;
   final String subject;
   final String chapter;
 
-  const QuestionScreen({
+  const ChapterQuestionScreen({
     super.key,
+    required this.board,
+    required this.classNumber,
     required this.subject,
     required this.chapter,
   });
 
-  static const questions = [
-    Question(
-      type: 'MCQ',
-      question: 'भारत का संविधान कब लागू हुआ?',
-      options: [
-        '15 अगस्त 1947',
-        '26 जनवरी 1950',
-        '26 नवंबर 1949',
-        '2 अक्टूबर 1950',
-      ],
-      correct: 1,
-      answer: 'सही उत्तर: 26 जनवरी 1950\n'
-          'हल: भारतीय संविधान 26 जनवरी 1950 को लागू हुआ।',
-    ),
-    Question(
-      type: 'Short Answer',
-      question: 'प्रकाश संश्लेषण क्या है?',
-      answer: 'हरे पौधों द्वारा सूर्य के प्रकाश की उपस्थिति '
-          'में भोजन बनाने की प्रक्रिया को प्रकाश संश्लेषण कहते हैं।',
-    ),
-    Question(
-      type: 'Long Answer',
-      question: 'जल संरक्षण के प्रमुख उपाय लिखिए।',
-      answer: '1. वर्षा जल संचयन करना।\n'
-          '2. जल का अनावश्यक उपयोग रोकना।\n'
-          '3. नदियों और तालाबों को स्वच्छ रखना।\n'
-          '4. वृक्षारोपण करना।',
-    ),
-  ];
+  @override
+  State<ChapterQuestionScreen> createState() => _ChapterQuestionScreenState();
+}
+
+class _ChapterQuestionScreenState extends State<ChapterQuestionScreen> {
+  String selectedFilter = 'All';
+
+  String get questionKey =>
+      '${widget.board}|${widget.classNumber}|${widget.subject}|${widget.chapter}';
+
+  List<Question> get allQuestions => questionBank[questionKey] ?? [];
+
+  List<Question> get visibleQuestions => selectedFilter == 'All'
+      ? allQuestions
+      : allQuestions.where((q) => q.type == selectedFilter).toList();
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Questions')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      appBar: AppBar(
+        title: Text(widget.chapter,
+            maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
+      body: Column(
         children: [
-          Text(
-            '$subject - $chapter',
-            style: const TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-              color: navy,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            color: Colors.white,
+            child: Text(
+              '${widget.board} • कक्षा ${widget.classNumber} • ${widget.subject}',
+              style: const TextStyle(
+                  color: muted, fontWeight: FontWeight.w600),
             ),
           ),
-          const SizedBox(height: 15),
-          ...questions.map((q) {
-            return QuestionCard(question: q);
-          }),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: SegmentedButton<String>(
+              segments: const [
+                ButtonSegment(value: 'All', label: Text('All')),
+                ButtonSegment(value: 'MCQ', label: Text('MCQ')),
+                ButtonSegment(value: 'Short', label: Text('Short')),
+                ButtonSegment(value: 'Long', label: Text('Long')),
+              ],
+              selected: {selectedFilter},
+              showSelectedIcon: false,
+              onSelectionChanged: (values) =>
+                  setState(() => selectedFilter = values.first),
+            ),
+          ),
+          Expanded(
+            child: visibleQuestions.isEmpty
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(24),
+                      child: EmptyContentCard(
+                        title: 'अभी verified सवाल उपलब्ध नहीं हैं',
+                        message:
+                            'इस अध्याय के इस प्रकार के सवाल अभी question bank में नहीं जोड़े गए हैं। असली बोर्ड पेपर/विश्वसनीय स्रोत से जाँचने के बाद ही सवाल दिखेंगे।',
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: visibleQuestions.length,
+                    itemBuilder: (context, index) => QuestionCard(
+                      question: visibleQuestions[index],
+                      number: index + 1,
+                    ),
+                  ),
+          ),
         ],
       ),
     );
@@ -496,89 +370,232 @@ class QuestionScreen extends StatelessWidget {
 
 class QuestionCard extends StatefulWidget {
   final Question question;
+  final int number;
 
-  const QuestionCard({super.key, required this.question});
+  const QuestionCard({super.key, required this.question, required this.number});
 
   @override
   State<QuestionCard> createState() => _QuestionCardState();
 }
 
 class _QuestionCardState extends State<QuestionCard> {
-  int? selected;
+  int? selectedOption;
   bool showAnswer = false;
 
   @override
   Widget build(BuildContext context) {
     final q = widget.question;
+    final isMcq = q.type == 'MCQ';
+    final answered = selectedOption != null;
+    final correct = answered && selectedOption == q.correctIndex;
 
     return Card(
       color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 18),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Chip(
-              label: Text(q.type),
-              backgroundColor: gold.withOpacity(0.3),
+            Row(
+              children: [
+                Text('प्रश्न ${widget.number}',
+                    style: const TextStyle(
+                        color: navy, fontWeight: FontWeight.bold)),
+                const Spacer(),
+                Chip(
+                  label: Text(q.type),
+                  backgroundColor: const Color(0xFFFFE7AE),
+                ),
+              ],
             ),
-            Text(
-              q.question,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
+            Text(q.question,
+                style: const TextStyle(
+                    color: ink,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4)),
+            if (q.year != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Text('वर्ष: ${q.year}',
+                    style: const TextStyle(color: muted, fontSize: 12)),
               ),
-            ),
-            const SizedBox(height: 12),
-
-            if (q.type == 'MCQ')
-              ...q.options.asMap().entries.map((entry) {
-                final index = entry.key;
+            if (isMcq) ...[
+              const SizedBox(height: 10),
+              ...List.generate(q.options.length, (index) {
                 return RadioListTile<int>(
                   value: index,
-                  groupValue: selected,
-                  title: Text(entry.value),
-                  onChanged: showAnswer
+                  groupValue: selectedOption,
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(q.options[index]),
+                  onChanged: answered
                       ? null
                       : (value) {
-                          setState(() {
-                            selected = value;
-                            showAnswer = true;
-                          });
+                          if (value != null) {
+                            setState(() => selectedOption = value);
+                          }
                         },
                 );
               }),
-
-            if (q.type != 'MCQ')
-              ElevatedButton(
-                onPressed: () {
-                  setState(() {
-                    showAnswer = !showAnswer;
-                  });
-                },
-                child: Text(
-                  showAnswer ? 'Hide Answer' : 'Show Answer',
+              if (answered) ...[
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: correct
+                        ? const Color(0xFFE7F6EC)
+                        : const Color(0xFFFFE9E7),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    correct ? 'सही जवाब! बहुत अच्छे।' : 'गलत जवाब।',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: correct
+                          ? const Color(0xFF176B37)
+                          : const Color(0xFFB3261E),
+                    ),
+                  ),
                 ),
+                const SizedBox(height: 10),
+                Text('सही उत्तर: ${q.answer}',
+                    style: const TextStyle(
+                        color: navy, fontWeight: FontWeight.bold)),
+                if (q.solution != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text('हल: ${q.solution}',
+                        style: const TextStyle(color: ink, height: 1.4)),
+                  ),
+              ],
+            ] else ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => setState(() => showAnswer = !showAnswer),
+                icon: Icon(showAnswer
+                    ? Icons.visibility_off
+                    : Icons.visibility),
+                label: Text(showAnswer ? 'उत्तर छिपाएँ' : 'उत्तर देखें'),
               ),
-
-            if (showAnswer) ...[
-              const Divider(),
-              Text(
-                q.type == 'MCQ'
-                    ? 'सही विकल्प: ${q.options[q.correct]}'
-                    : 'सही उत्तर:',
-                style: const TextStyle(
-                  color: Colors.green,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(q.answer),
+              if (showAnswer) ...[
+                const Text('सही उत्तर:',
+                    style: TextStyle(
+                        color: navy, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(q.answer,
+                    style: const TextStyle(color: ink, height: 1.5)),
+              ],
             ],
+            if (q.sourceUrl != null)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text('स्रोत: verified paper/source',
+                    style: TextStyle(color: muted, fontSize: 11)),
+              ),
           ],
         ),
       ),
     );
   }
 }
+
+class SectionHeading extends StatelessWidget {
+  final String title;
+  const SectionHeading(this.title, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Text(
+        title,
+        style: const TextStyle(
+            color: navy, fontSize: 17, fontWeight: FontWeight.bold),
+      );
+}
+
+class ClassButton extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const ClassButton({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 15),
+        decoration: BoxDecoration(
+          color: selected ? navy : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+              color: selected ? navy : const Color(0xFFE4E7EC)),
+        ),
+        child: Center(
+          child: Text(label,
+              style: TextStyle(
+                  color: selected ? Colors.white : ink,
+                  fontWeight: FontWeight.bold)),
+        ),
+      ),
+    );
+  }
+}
+
+class EmptyContentCard extends StatelessWidget {
+  final String title;
+  final String message;
+  const EmptyContentCard({
+    super.key,
+    required this.title,
+    required this.message,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE4E7EC)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.menu_book_outlined, size: 36, color: navy),
+          const SizedBox(height: 10),
+          Text(title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  color: navy, fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          Text(message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: muted, height: 1.45)),
+        ],
+      ),
+    );
+  }
+}
+
+InputDecoration inputDecoration(String label) => InputDecoration(
+      labelText: label,
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFE4E7EC)),
+      ),
+    );
